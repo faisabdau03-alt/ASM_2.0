@@ -1,7 +1,8 @@
 import os
+from datetime import datetime
 from flask import (
     Blueprint, render_template, redirect, url_for, flash,
-    request, current_app
+    request, current_app, abort
 )
 from flask_login import login_required, current_user
 from app.extensions import db
@@ -20,8 +21,9 @@ admin_bp = Blueprint('admin', __name__, url_prefix='/admin')
 @admin_bp.before_request
 @login_required
 def require_login():
-    """Ensure all routes in admin_bp require authentication."""
-    pass
+    """Ensure all routes in admin_bp require an active authenticated admin."""
+    if not current_user.is_active or getattr(current_user, 'role', None) != 'admin':
+        abort(403)
 
 
 # -------------------------------------------------------------
@@ -173,18 +175,54 @@ def fleet_delete(id):
 @admin_bp.route('/bookings')
 def bookings_list():
     status_filter = request.args.get('status', '').strip()
+    search_query = request.args.get('q', '').strip()
+    date_exact_str = request.args.get('tanggal', '').strip()
+    date_from_str = request.args.get('tanggal_dari', '').strip()
+    date_to_str = request.args.get('tanggal_sampai', '').strip()
+
     query = Booking.query
 
     if status_filter:
         query = query.filter_by(status=status_filter)
 
+    if search_query:
+        pattern = f"%{search_query}%"
+        query = query.filter(
+            (Booking.customer_name.ilike(pattern)) |
+            (Booking.booking_code.ilike(pattern))
+        )
+
+    if date_exact_str:
+        try:
+            exact_date = datetime.strptime(date_exact_str, '%Y-%m-%d').date()
+            query = query.filter(Booking.departure_date == exact_date)
+        except ValueError:
+            pass
+
+    if date_from_str:
+        try:
+            from_date = datetime.strptime(date_from_str, '%Y-%m-%d').date()
+            query = query.filter(Booking.departure_date >= from_date)
+        except ValueError:
+            date_from_str = ''
+
+    if date_to_str:
+        try:
+            to_date = datetime.strptime(date_to_str, '%Y-%m-%d').date()
+            query = query.filter(Booking.departure_date <= to_date)
+        except ValueError:
+            date_to_str = ''
+
     bookings = query.order_by(Booking.created_at.desc()).all()
-    statuses = ['Menunggu Konfirmasi', 'Dikonfirmasi', 'Selesai', 'Dibatalkan']
+    statuses = ['Menunggu Konfirmasi', 'Dikonfirmasi', 'Ditolak', 'Selesai']
 
     return render_template(
         'admin/bookings/index.html',
         bookings=bookings,
         current_status=status_filter,
+        search_query=search_query,
+        tanggal_dari=date_from_str,
+        tanggal_sampai=date_to_str,
         statuses=statuses
     )
 

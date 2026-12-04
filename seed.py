@@ -11,18 +11,23 @@ def _run_seed_process():
 
     try:
         print("[1/7] Inisialisasi Akun Administrator...")
-        admin = User.query.filter_by(username='admin').first()
+        admin_username = os.environ.get('ADMIN_USERNAME', 'admin')
+        admin_email = os.environ.get('ADMIN_EMAIL', 'admin@asmtransport.com')
+        admin_password = os.environ.get('ADMIN_PASSWORD', 'adminasm2026')
+        admin_full_name = os.environ.get('ADMIN_FULL_NAME', 'Administrator ASM Transport')
+
+        admin = User.query.filter_by(username=admin_username).first()
         if not admin:
             admin = User(
-                username='admin',
-                email='admin@asmtransport.com',
-                full_name='Administrator ASM Transport',
+                username=admin_username,
+                email=admin_email,
+                full_name=admin_full_name,
                 role='admin',
                 is_active=True
             )
-            admin.set_password('adminasm2026')
+            admin.set_password(admin_password)
             db.session.add(admin)
-            print("  -> Akun admin dibuat: Username 'admin', Password 'adminasm2026'")
+            print(f"  -> Akun admin dibuat: Username '{admin_username}' (password terenkripsi dari konfigurasi lingkungan).")
         else:
             print("  -> Akun admin sudah ada.")
 

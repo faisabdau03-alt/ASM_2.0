@@ -11,24 +11,54 @@
     </div>
 </div>
 
-<!-- Status Filters -->
+<!-- Search, Date & Status Filters -->
 <div class="admin-card mb-4">
     <div class="admin-card-body p-3">
-        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+        <form method="GET" action="{{ url_for('admin.bookings_list') }}" class="row g-2 align-items-end mb-3">
+            <div class="col-md-4">
+                <label class="form-label small text-muted mb-1">Cari Nama / Kode Booking</label>
+                <div class="input-group input-group-sm">
+                    <span class="input-group-text bg-light"><i class="fa-solid fa-magnifying-glass text-muted"></i></span>
+                    <input type="text" name="q" class="form-control" placeholder="Nama pelanggan atau kode ASM-..." value="{{ search_query or '' }}">
+                </div>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label small text-muted mb-1">Status Reservasi</label>
+                <select name="status" class="form-select form-select-sm">
+                    <option value="">Semua Status</option>
+                    {% for st in statuses %}
+                    <option value="{{ st }}" {% if current_status == st %}selected{% endif %}>{{ st }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small text-muted mb-1">Berangkat Dari</label>
+                <input type="date" name="tanggal_dari" class="form-control form-control-sm" value="{{ tanggal_dari or '' }}">
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small text-muted mb-1">Sampai Tanggal</label>
+                <input type="date" name="tanggal_sampai" class="form-control form-control-sm" value="{{ tanggal_sampai or '' }}">
+            </div>
+            <div class="col-md-1 d-grid">
+                <button type="submit" class="btn btn-sm btn-primary fw-semibold">Filter</button>
+            </div>
+        </form>
+
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 pt-2 border-top">
             <div class="d-flex flex-wrap gap-2">
-                <a href="{{ url_for('admin.bookings_list') }}" 
+                <a href="{{ url_for('admin.bookings_list', q=search_query or None, tanggal_dari=tanggal_dari or None, tanggal_sampai=tanggal_sampai or None) }}" 
                    class="btn btn-sm {% if not current_status %}btn-primary{% else %}btn-outline-secondary{% endif %}">
                     Semua Pemesanan
                 </a>
                 {% for st in statuses %}
-                <a href="{{ url_for('admin.bookings_list', status=st) }}" 
+                <a href="{{ url_for('admin.bookings_list', status=st, q=search_query or None, tanggal_dari=tanggal_dari or None, tanggal_sampai=tanggal_sampai or None) }}" 
                    class="btn btn-sm {% if current_status == st %}btn-primary{% else %}btn-outline-secondary{% endif %}">
                     {{ st }}
                 </a>
                 {% endfor %}
             </div>
 
-            {% if current_status %}
+            {% if current_status or search_query or tanggal_dari or tanggal_sampai %}
             <a href="{{ url_for('admin.bookings_list') }}" class="btn btn-sm btn-link text-muted">
                 <i class="fa-solid fa-rotate-left me-1"></i> Bersihkan Filter
             </a>
@@ -64,7 +94,7 @@
                         <td>
                             <div class="fw-bold text-navy">{{ b.customer_name }}</div>
                             <div class="small">
-                                <a href="https://wa.me/{{ b.customer_phone|replace(' ', '')|replace('-', '')|replace('+', '') }}" target="_blank" class="text-success text-decoration-none">
+                                <a href="https://wa.me/{{ b.whatsapp_contact_number }}" target="_blank" class="text-success text-decoration-none">
                                     <i class="fa-brands fa-whatsapp me-1"></i>{{ b.customer_phone }}
                                 </a>
                             </div>

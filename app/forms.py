@@ -8,6 +8,7 @@ from wtforms.validators import (
     DataRequired, Email, Length, Optional, NumberRange, ValidationError
 )
 from datetime import date
+import re
 
 
 class LoginForm(FlaskForm):
@@ -47,14 +48,36 @@ class BookingForm(FlaskForm):
     ])
     bus_count = IntegerField('Jumlah Unit Bus yang Mau Disewa', default=1, validators=[
         DataRequired(message='Jumlah unit bus wajib diisi.'),
-        NumberRange(min=1, max=50, message='Jumlah unit bus minimal 1.')
+        NumberRange(min=1, max=50, message='Jumlah unit bus minimal 1 dan maksimal 50 unit.')
     ])
     passenger_count = IntegerField('Estimasi Jumlah Penumpang', validators=[
         DataRequired(message='Jumlah penumpang wajib diisi.'),
-        NumberRange(min=1, max=500, message='Jumlah penumpang minimal 1.')
+        NumberRange(min=1, max=500, message='Jumlah penumpang minimal 1 orang.')
     ])
     special_requests = TextAreaField('Permintaan Khusus / Catatan Perjalanan (Opsional)')
     submit = SubmitField('Kirim Permintaan Pemesanan')
+
+    def validate_customer_name(self, field):
+        if not field.data or len(field.data.strip()) < 3:
+            raise ValidationError('Nama lengkap minimal 3 karakter.')
+
+    def validate_customer_phone(self, field):
+        raw = (field.data or '').strip()
+        if not re.match(r'^[\d\s\-\+\(\)]+$', raw):
+            raise ValidationError('Nomor WhatsApp hanya boleh berisi angka dan tanda + / -.')
+        digits = ''.join(filter(str.isdigit, raw))
+        if len(digits) < 9 or len(digits) > 15:
+            raise ValidationError('Nomor WhatsApp harus terdiri dari 9 hingga 15 digit.')
+        if not (digits.startswith('08') or digits.startswith('62') or digits.startswith('0')):
+            raise ValidationError('Gunakan awalan nomor WhatsApp yang valid (contoh: 08... atau 62...).')
+
+    def validate_pickup_location(self, field):
+        if not field.data or len(field.data.strip()) < 2:
+            raise ValidationError('Lokasi penjemputan wajib diisi dengan benar.')
+
+    def validate_destination(self, field):
+        if not field.data or len(field.data.strip()) < 2:
+            raise ValidationError('Tujuan perjalanan wajib diisi dengan benar.')
 
     def validate_departure_date(self, field):
         if field.data and field.data < date.today():
@@ -103,9 +126,9 @@ class FleetForm(FlaskForm):
 class BookingAdminUpdateForm(FlaskForm):
     status = SelectField('Status Pemesanan', choices=[
         ('Menunggu Konfirmasi', 'Menunggu Konfirmasi'),
-        ('Dikonfirmasi', 'Dikonfirmasi (Disetujui)'),
-        ('Selesai', 'Selesai / Terlaksana'),
-        ('Dibatalkan', 'Dibatalkan')
+        ('Dikonfirmasi', 'Dikonfirmasi'),
+        ('Ditolak', 'Ditolak'),
+        ('Selesai', 'Selesai')
     ], validators=[DataRequired()])
     admin_notes = TextAreaField('Catatan Internal Admin / Penawaran Harga')
     submit = SubmitField('Perbarui Status')

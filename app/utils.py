@@ -37,10 +37,24 @@ def save_uploaded_file(file, subfolder=''):
     return relative_path
 
 
+def normalize_whatsapp_number(phone, default='62882005363151'):
+    """Normalize phone number digits to international WhatsApp format (62...)."""
+    if not phone:
+        return default
+    digits = ''.join(filter(str.isdigit, str(phone)))
+    if not digits:
+        return default
+    if digits.startswith('0'):
+        digits = '62' + digits[1:]
+    elif digits.startswith('8'):
+        digits = '62' + digits
+    return digits
+
+
 def generate_booking_code():
     """Generate a clean unique booking code like ASM-20261106-9A3F"""
     date_str = datetime.utcnow().strftime('%Y%m%d')
-    rand_str = uuid.uuid4().hex[:4].upper()
+    rand_str = uuid.uuid4().hex[:6].upper()
     return f"ASM-{date_str}-{rand_str}"
 
 

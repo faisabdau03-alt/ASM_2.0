@@ -35,8 +35,9 @@
                         </span>
                     </div>
 
-                    <form method="POST" action="{{ url_for('main.booking') }}" novalidate>
+                    <form method="POST" action="{{ url_for('main.booking') }}" id="bookingForm" novalidate>
                         {{ form.hidden_tag() }}
+                        <input type="hidden" name="submission_token" value="{{ submission_token or '' }}">
 
                         <!-- Data Pemesan -->
                         <h5 class="fw-bold text-navy mb-3"><i class="fa-solid fa-user text-orange me-2"></i> 1. Informasi Pemesan</h5>
@@ -149,7 +150,7 @@
                         </div>
 
                         <div class="pt-3 border-top">
-                            <button type="submit" class="btn-asm-primary w-100 py-3 fs-6">
+                            <button type="submit" id="bookingSubmitBtn" class="btn-asm-primary w-100 py-3 fs-6">
                                 <i class="fa-solid fa-paper-plane me-2"></i> Kirim Permintaan Pemesanan
                             </button>
                             <p class="text-muted small text-center mt-3 mb-0">

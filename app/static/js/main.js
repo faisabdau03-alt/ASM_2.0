@@ -90,5 +90,27 @@ document.addEventListener('DOMContentLoaded', function () {
             }
         });
     }
-});
 
+    // 5. Prevent accidental double-submission on booking form
+    const bookingForm = document.getElementById('bookingForm');
+    const bookingSubmitBtn = document.getElementById('bookingSubmitBtn');
+    if (bookingForm && bookingSubmitBtn) {
+        bookingForm.addEventListener('submit', function (e) {
+            if (bookingForm.dataset.submitting === 'true') {
+                e.preventDefault();
+                return;
+            }
+            bookingForm.dataset.submitting = 'true';
+            bookingSubmitBtn.disabled = true;
+            bookingSubmitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin me-2"></i> Mengirim Permintaan...';
+        });
+
+        window.addEventListener('pageshow', function (event) {
+            if (event.persisted) {
+                bookingForm.dataset.submitting = 'false';
+                bookingSubmitBtn.disabled = false;
+                bookingSubmitBtn.innerHTML = '<i class="fa-solid fa-paper-plane me-2"></i> Kirim Permintaan Pemesanan';
+            }
+        });
+    }
+});

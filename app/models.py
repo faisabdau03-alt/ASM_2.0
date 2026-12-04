@@ -83,17 +83,25 @@ class Booking(db.Model):
     bus_count = db.Column(db.Integer, default=1, nullable=False)
     passenger_count = db.Column(db.Integer, nullable=False)
     special_requests = db.Column(db.Text, nullable=True)
-    status = db.Column(db.String(30), default='Menunggu Konfirmasi')  # Menunggu Konfirmasi, Dikonfirmasi, Dibatalkan, Selesai
+    status = db.Column(db.String(30), default='Menunggu Konfirmasi')  # Menunggu Konfirmasi, Dikonfirmasi, Ditolak, Selesai
     admin_notes = db.Column(db.Text, nullable=True)
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
     updated_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
 
+    @property
+    def whatsapp_contact_number(self):
+        from app.utils import normalize_whatsapp_number
+        return normalize_whatsapp_number(self.customer_phone, default='')
+
     def generate_whatsapp_link(self, target_phone='62882005363151'):
+        from app.utils import normalize_whatsapp_number
         fleet_name = self.fleet.name if self.fleet else 'Pilihan Fleksibel'
+        booking_date_str = self.created_at.strftime('%d-%m-%Y %H:%M') if self.created_at else datetime.utcnow().strftime('%d-%m-%Y %H:%M')
         msg = (
             f"Halo Admin ASM Transport Kebumen,\n\n"
             f"Saya ingin mengonfirmasi permintaan pemesanan sewa bus:\n"
             f"📌 *Kode Booking*: {self.booking_code}\n"
+            f"🕒 *Tanggal Pemesanan*: {booking_date_str}\n"
             f"👤 *Nama*: {self.customer_name}\n"
             f"📞 *No HP/WA*: {self.customer_phone}\n"
             f"🚌 *Pilihan Armada*: {fleet_name} ({self.bus_count} Unit Bus)\n"
@@ -107,7 +115,7 @@ class Booking(db.Model):
         msg += "\nMohon konfirmasi ketersediaan unit dan rincian penawaran harganya. Terima kasih!"
         
         encoded_msg = urllib.parse.quote(msg)
-        cleaned_phone = ''.join(filter(str.isdigit, target_phone))
+        cleaned_phone = normalize_whatsapp_number(target_phone)
         return f"https://wa.me/{cleaned_phone}?text={encoded_msg}"
 
     def __repr__(self):
