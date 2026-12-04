@@ -31,7 +31,7 @@ def _run_seed_process():
             ('company_name', 'ASM Transport Kebumen', 'Nama Perusahaan', 'general'),
             ('tagline', 'Perjalanan Nyaman, Kenangan Berkesan', 'Slogan Perusahaan', 'general'),
             ('whatsapp_number', '62882005363151', 'Nomor WhatsApp Pemesanan', 'contact'),
-            ('office_phone', '(0287) 381-000', 'Nomor Telepon Kantor', 'contact'),
+            ('office_phone', '0882005363151', 'Nomor Telepon Kantor', 'contact'),
             ('office_email', 'info@asmtransport.id', 'Email Resmi Perusahaan', 'contact'),
             ('address', 'Jl. Raya Kebumen - Purworejo KM. 5, Kebumen, Jawa Tengah 54311 (Data Sampel Demonstrasi)', 'Alamat Kantor', 'contact'),
             ('operating_hours', 'Senin - Minggu: 24 Jam Pelayanan Reservasi & Informasi Bus', 'Jam Operasional', 'contact'),

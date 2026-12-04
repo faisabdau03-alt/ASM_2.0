@@ -485,7 +485,7 @@ def settings():
         form.company_name.data = SiteSetting.get('company_name', 'ASM Transport Kebumen')
         form.tagline.data = SiteSetting.get('tagline', 'Perjalanan Nyaman, Kenangan Berkesan')
         form.whatsapp_number.data = SiteSetting.get('whatsapp_number', '62882005363151')
-        form.office_phone.data = SiteSetting.get('office_phone', '(0287) 381-000')
+        form.office_phone.data = SiteSetting.get('office_phone', '0882005363151')
         form.office_email.data = SiteSetting.get('office_email', 'info@asmtransport.id')
         form.address.data = SiteSetting.get('address', 'Jl. Raya Kebumen - Purworejo KM. 5, Kebumen, Jawa Tengah 54311')
         form.operating_hours.data = SiteSetting.get('operating_hours', 'Senin - Minggu: 24 Jam Pelayanan Reservasi')

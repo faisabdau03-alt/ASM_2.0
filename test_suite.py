@@ -203,7 +203,7 @@ class ASMTransportTestCase(unittest.TestCase):
             'company_name': 'ASM Transport Kebumen V2',
             'tagline': 'Perjalanan Nyaman, Kenangan Berkesan',
             'whatsapp_number': '62882005363151',
-            'office_phone': '(0287) 381-000',
+            'office_phone': '0882005363151',
             'office_email': 'kontak@asmtransport.id',
             'address': 'Jl. Raya Kebumen KM 5, Kebumen',
             'operating_hours': '24 Jam Reservasi',

@@ -52,7 +52,7 @@ class Config:
 
     # WhatsApp and Contact defaults
     WHATSAPP_NUMBER = os.environ.get('WHATSAPP_NUMBER', '62882005363151')
-    OFFICE_PHONE = os.environ.get('OFFICE_PHONE', '(0287) 381-000')
+    OFFICE_PHONE = os.environ.get('OFFICE_PHONE', '0882005363151')
     OFFICE_EMAIL = os.environ.get('OFFICE_EMAIL', 'info@asmtransport.id')
     COMPANY_ADDRESS = os.environ.get('COMPANY_ADDRESS', 'Jl. Raya Kebumen - Purworejo KM. 5, Kebumen, Jawa Tengah 54311')
 
